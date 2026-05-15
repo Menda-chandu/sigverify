@@ -1,0 +1,9 @@
+node_modules
+.git
+public
+views
+index.js
+package.json
+package-lock.json
+Dockerfile*
+docker-compose.yml

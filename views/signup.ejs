@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Customer – SignVerify</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #eaf6ff 0%, #dbeeff 100%);
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      height: 56px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, #2c3e50, #3498db);
+      padding: 0 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .navbar .logo {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #f39c12;
+      letter-spacing: 1px;
+    }
+    .navbar .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #ecf0f1;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .navbar .back-btn:hover { color: #f39c12; }
+
+    /* ── Page wrapper ── */
+    .page-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px 60px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(44,62,80,0.14);
+      width: 100%;
+      max-width: 560px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #2c3e50, #3498db);
+      padding: 28px 32px;
+      color: #fff;
+    }
+    .card-header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+    .card-header p {
+      font-size: 0.88rem;
+      opacity: 0.82;
+      margin-top: 4px;
+    }
+
+    .card-body { padding: 32px; }
+
+    /* ── Inputs ── */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+    .form-group .input-wrap {
+      position: relative;
+    }
+    .form-group .input-wrap i {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+    .form-group input[type="text"] {
+      width: 100%;
+      padding: 11px 14px 11px 36px;
+      border: 1.5px solid #dde3ec;
+      border-radius: 9px;
+      font-size: 0.93rem;
+      font-family: 'Poppins', sans-serif;
+      color: #2c3e50;
+      background: #f8fafd;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      outline: none;
+    }
+    .form-group input[type="text"]:focus {
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+      background: #fff;
+    }
+
+    /* ── Signature section ── */
+    .sig-section-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Tabs */
+    .sig-tabs {
+      display: flex;
+      gap: 0;
+      border: 1.5px solid #dde3ec;
+      border-radius: 9px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .sig-tab {
+      flex: 1;
+      padding: 9px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #888;
+      background: #f8fafd;
+      border: none;
+      transition: background 0.2s, color 0.2s;
+      font-family: 'Poppins', sans-serif;
+    }
+    .sig-tab.active {
+      background: linear-gradient(135deg, #2c3e50, #3498db);
+      color: #fff;
+    }
+    .sig-tab:first-child { border-right: 1.5px solid #dde3ec; }
+
+    /* Draw panel */
+    .draw-panel { display: block; }
+    .upload-panel { display: none; }
+
+    .canvas-wrapper {
+      position: relative;
+      background: #f8fafd;
+      border: 1.5px solid #dde3ec;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    #sigCanvas {
+      display: block;
+      width: 100%;
+      height: 180px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .canvas-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #c5d0de;
+      font-size: 0.85rem;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .canvas-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-outline {
+      padding: 7px 16px;
+      border: 1.5px solid #3498db;
+      border-radius: 7px;
+      color: #3498db;
+      background: transparent;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      transition: background 0.2s, color 0.2s;
+      margin-top: 0;
+    }
+    .btn-outline:hover { background: #3498db; color: #fff; }
+
+    /* Color picker */
+    .pen-options {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #777;
+    }
+    .pen-options input[type="color"] {
+      width: 28px; height: 28px;
+      border: none; border-radius: 50%;
+      cursor: pointer; padding: 0;
+      background: none;
+    }
+    .pen-options input[type="range"] {
+      width: 80px; cursor: pointer;
+    }
+
+    /* Upload panel */
+    .upload-drop {
+      border: 2px dashed #c5d0de;
+      border-radius: 9px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafd;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .upload-drop:hover, .upload-drop.dragover {
+      border-color: #3498db;
+      background: #eaf5ff;
+    }
+    .upload-drop i { font-size: 2rem; color: #3498db; margin-bottom: 8px; }
+    .upload-drop p { font-size: 0.85rem; color: #888; }
+    .upload-drop p span { color: #3498db; font-weight: 600; }
+    #fileInput { display: none; }
+    #filePreview {
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+    }
+    #filePreview img {
+      max-height: 130px;
+      border-radius: 8px;
+      border: 1.5px solid #dde3ec;
+    }
+    #filePreview p {
+      font-size: 0.78rem;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    /* ── Submit ── */
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #2c3e50, #3498db);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      margin-top: 8px;
+      transition: opacity 0.2s, transform 0.15s;
+      letter-spacing: 0.5px;
+    }
+    .btn-submit:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+
+    /* ── Toast ── */
+    #toast {
+      display: none;
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      padding: 14px 22px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      animation: slideIn 0.3s ease;
+    }
+    .toast-success { background: #27ae60; }
+    .toast-error   { background: #e74c3c; }
+    @keyframes slideIn {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ── Loader spinner on button ── */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .divider {
+      height: 1px;
+      background: #edf0f4;
+      margin: 24px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">SignVerify</div>
+    <a href="/api/login" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="card">
+      <!-- Header -->
+      <div class="card-header">
+        <h1><i class="fas fa-user-plus" style="margin-right:8px;"></i>Register Customer</h1>
+        <p>Capture the customer's details and their reference signature.</p>
+      </div>
+
+      <!-- Body -->
+      <div class="card-body">
+        <form id="signupForm" novalidate>
+
+          <!-- Name row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fName">First Name</label>
+              <div class="input-wrap">
+                <i class="fas fa-user"></i>
+                <input type="text" id="fName" name="fName" placeholder="e.g. Rajesh" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="lName">Last Name</label>
+              <div class="input-wrap">
+                <i class="fas fa-user"></i>
+                <input type="text" id="lName" name="lName" placeholder="e.g. Kumar" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- Account number -->
+          <div class="form-group">
+            <label for="Acc_num">Account Number</label>
+            <div class="input-wrap">
+              <i class="fas fa-id-card"></i>
+              <input type="text" id="Acc_num" name="Acc_num" placeholder="e.g. 1234567890" required />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Signature input -->
+          <p class="sig-section-title"><i class="fas fa-signature" style="margin-right:6px;color:#3498db;"></i>Reference Signature</p>
+
+          <div class="sig-tabs">
+            <button type="button" class="sig-tab active" id="tabDraw" onclick="switchTab('draw')">
+              <i class="fas fa-pen-nib"></i> Draw
+            </button>
+            <button type="button" class="sig-tab" id="tabUpload" onclick="switchTab('upload')">
+              <i class="fas fa-upload"></i> Upload File
+            </button>
+          </div>
+
+          <!-- Draw panel -->
+          <div class="draw-panel" id="drawPanel">
+            <div class="canvas-wrapper">
+              <canvas id="sigCanvas"></canvas>
+              <span class="canvas-label" id="canvasLabel">Sign here using your mouse or touch</span>
+            </div>
+            <div class="pen-options">
+              <span>Pen color:</span>
+              <input type="color" id="penColor" value="#000000">
+              <span>Size:</span>
+              <input type="range" id="penSize" min="1" max="8" value="2">
+            </div>
+            <div class="canvas-actions">
+              <button type="button" class="btn-outline" onclick="clearCanvas()">
+                <i class="fas fa-eraser"></i> Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Upload panel -->
+          <div class="upload-panel" id="uploadPanel">
+            <div class="upload-drop" id="dropZone" onclick="document.getElementById('fileInput').click()">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <p>Click to upload or <span>drag & drop</span></p>
+              <p style="font-size:0.75rem;margin-top:4px;">JPG, PNG, JPEG — max 5 MB</p>
+            </div>
+            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png" />
+            <div id="filePreview">
+              <img id="previewImg" src="" alt="Signature preview" />
+              <p id="previewName"></p>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <i class="fas fa-check-circle"></i> Register Customer
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <script>
+    /* ───────────────────────────────
+       TAB SWITCHING
+    ─────────────────────────────── */
+    let activeTab = 'draw';
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('drawPanel').style.display   = tab === 'draw'   ? 'block' : 'none';
+      document.getElementById('uploadPanel').style.display = tab === 'upload' ? 'block' : 'none';
+      document.getElementById('tabDraw').classList.toggle('active',   tab === 'draw');
+      document.getElementById('tabUpload').classList.toggle('active', tab === 'upload');
+    }
+
+    /* ───────────────────────────────
+       CANVAS SIGNATURE
+    ─────────────────────────────── */
+    const canvas  = document.getElementById('sigCanvas');
+    const ctx     = canvas.getContext('2d');
+    let drawing   = false;
+    let hasDrawn  = false;
+
+    function resizeCanvas() {
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      canvas.width  = w;
+      canvas.height = h;
+      ctx.putImageData(img, 0, 0);
+      ctx.lineJoin  = 'round';
+      ctx.lineCap   = 'round';
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      if (e.touches) {
+        return { x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top };
+      }
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    canvas.addEventListener('mousedown',  e => { drawing = true; ctx.beginPath(); });
+    canvas.addEventListener('mousemove',  e => { if (!drawing) return; draw(e); });
+    canvas.addEventListener('mouseup',    () => drawing = false);
+    canvas.addEventListener('mouseleave', () => drawing = false);
+
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; ctx.beginPath(); }, { passive: false });
+    canvas.addEventListener('touchmove',  e => { e.preventDefault(); if (!drawing) return; draw(e); }, { passive: false });
+    canvas.addEventListener('touchend',   () => drawing = false);
+
+    function draw(e) {
+      const pos = getPos(e);
+      ctx.strokeStyle = document.getElementById('penColor').value;
+      ctx.lineWidth   = document.getElementById('penSize').value;
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      hasDrawn = true;
+      document.getElementById('canvasLabel').style.opacity = '0';
+    }
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasDrawn = false;
+      document.getElementById('canvasLabel').style.opacity = '1';
+    }
+
+    function canvasToBlob() {
+      return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    }
+
+    /* ───────────────────────────────
+       FILE UPLOAD
+    ─────────────────────────────── */
+    const fileInput  = document.getElementById('fileInput');
+    const dropZone   = document.getElementById('dropZone');
+    const previewImg = document.getElementById('previewImg');
+    const filePreview = document.getElementById('filePreview');
+
+    fileInput.addEventListener('change', () => showPreview(fileInput.files[0]));
+
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', ()  => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) { fileInput.files = e.dataTransfer.files; showPreview(file); }
+    });
+
+    function showPreview(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        previewImg.src = ev.target.result;
+        document.getElementById('previewName').textContent = file.name;
+        filePreview.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* ───────────────────────────────
+       TOAST
+    ─────────────────────────────── */
+    function showToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className   = type === 'success' ? 'toast-success' : 'toast-error';
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3500);
+    }
+
+    /* ───────────────────────────────
+       FORM SUBMIT
+    ─────────────────────────────── */
+    document.getElementById('signupForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const fName   = document.getElementById('fName').value.trim();
+      const lName   = document.getElementById('lName').value.trim();
+      const Acc_num = document.getElementById('Acc_num').value.trim();
+
+      if (!fName || !lName || !Acc_num) {
+        showToast('Please fill in all customer details.', 'error');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('fName',   fName);
+      formData.append('lName',   lName);
+      formData.append('Acc_num', Acc_num);
+
+      if (activeTab === 'draw') {
+        if (!hasDrawn) {
+          showToast('Please draw the customer\'s signature.', 'error');
+          return;
+        }
+        const blob = await canvasToBlob();
+        formData.append('signature', blob, 'signature.png');
+      } else {
+        const file = fileInput.files[0];
+        if (!file) {
+          showToast('Please upload a signature image.', 'error');
+          return;
+        }
+        formData.append('signature', file);
+      }
+
+      // UI: loading state
+      const btn = document.getElementById('submitBtn');
+      btn.innerHTML = '<span class="spinner"></span> Registering…';
+      btn.disabled  = true;
+
+      try {
+        const res  = await fetch('/api/signup', { method: 'POST', body: formData });
+        const data = await res.json();
+
+        if (data.success) {
+          showToast('✅ Customer registered successfully!', 'success');
+          setTimeout(() => window.location.href = '/api/login', 1800);
+        } else {
+          showToast(data.message || 'Registration failed. Try again.', 'error');
+          btn.innerHTML = '<i class="fas fa-check-circle"></i> Register Customer';
+          btn.disabled  = false;
+        }
+      } catch (err) {
+        showToast('Network error. Please try again.', 'error');
+        btn.innerHTML = '<i class="fas fa-check-circle"></i> Register Customer';
+        btn.disabled  = false;
+      }
+    });
+  </script>
+</body>
+</html>

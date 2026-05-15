@@ -1,0 +1,33 @@
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: signature-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+  flask-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.flask
+    container_name: signature-flask
+    ports:
+      - "5174:5174"
+
+  node-app:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    container_name: signature-node
+    ports:
+      - "5173:5173"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/login
+      - FLASK_API_URL=http://flask-api:5174/api/verify_signature
+    depends_on:
+      - mongodb
+      - flask-api
+
+volumes:
+  mongodb_data:
